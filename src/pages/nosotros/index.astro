@@ -1,0 +1,37 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@/layout/BaseLayout.astro";
+import { getImage, Picture } from "astro:assets";
+
+const [{ data }] = await getCollection("aboutPage");
+
+const fullImage = data.featured_images.full;
+const mediumLargeImage = data.featured_images.medium_large;
+
+const optimizedImage = await getImage({
+  src: fullImage.url,
+  width: fullImage.width,
+  height: fullImage.height,
+  format: "avif",
+});
+---
+
+<BaseLayout
+  title={data.title.rendered}
+  bgImage={optimizedImage}
+  description={data.acf.subtitle}
+>
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+    <Picture
+      src={mediumLargeImage.url}
+      width={mediumLargeImage.width}
+      height={mediumLargeImage.height}
+      alt={"Images de " + data.title.rendered}
+      formats={["avif", "webp"]}
+    />
+    <div
+      class="text-xl space-y-10 mt-10 lg:mt-0"
+      set:html={data.content.rendered}
+    />
+  </section>
+</BaseLayout>

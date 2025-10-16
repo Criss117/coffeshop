@@ -1,0 +1,26 @@
+---
+import { getCollection } from "astro:content";
+import ProductsList from "../ui/ProductsList.astro";
+
+const products = await getCollection("products").then((res) =>
+  res.flatMap((p) => p.data)
+);
+
+const coffeeProducts = products.filter((p) => p.category.name === "Café");
+const foodProducts = products.filter((p) => p.category.name === "Comida");
+---
+
+<section class="bg-coffee-800 py-10 -mt-20">
+  <header
+    class="max-w-7xl mx-auto bg-menu-image bg-no-repeat bg-contain pt-36 lg:pt-64 pb-40 bg-[center_80px]"
+  >
+    <h3 class="text-white font-black text-center text-xl pb-4 uppercase">
+      Nuestro Delicioso <span class="text-4xl block">Menú</span>
+    </h3>
+  </header>
+
+  <article class="flex justify-around flex-col lg:flex-row items-center mx-64">
+    <ProductsList title="Café" products={coffeeProducts} />
+    <ProductsList title="Comida" products={foodProducts} />
+  </article>
+</section>

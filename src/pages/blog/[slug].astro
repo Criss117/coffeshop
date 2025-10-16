@@ -1,0 +1,60 @@
+---
+import BaseLayout from "@/layout/BaseLayout.astro";
+import { formatDate } from "@/utils/format-date";
+import { getImage, Picture } from "astro:assets";
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts").then((coll) =>
+    coll.flatMap((c) => c.data)
+  );
+
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const fullImage = post.featured_images.full;
+
+const optimizedImage = await getImage({
+  src: fullImage.url,
+  width: fullImage.width,
+  height: fullImage.height,
+  format: "avif",
+});
+---
+
+<BaseLayout
+  title={post.title.rendered}
+  bgImage={optimizedImage}
+  description={post.title.rendered}
+>
+  <article class="space-y-5 max-w-4xl mx-auto">
+    <p class="text-sm">
+      Escrito el: <span class="text-coffee-600">{formatDate(post.date)}</span>
+    </p>
+    <ul class="flex flex-wrap gap-2">
+      {
+        post.category_details.map((category) => (
+          <a
+            href={`/categorias/${category.slug}`}
+            class="inline-block py-1 px-5 bg-coffee-600 text-white text-sm rounded-sm"
+          >
+            {category.name}
+          </a>
+        ))
+      }
+    </ul>
+    <Picture
+      src={fullImage.url}
+      width={fullImage.width}
+      height={fullImage.height}
+      alt={"Imagen de " + post.title.rendered}
+      formats={["avif", "webp"]}
+      class="w-full"
+    />
+    <div class="text-lg space-y-10 mt-10" set:html={post.content.rendered} />
+  </article>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+import FooterBox from "../ui/FooterBox.astro";
+---
+
+<footer class="bg-coffee-900 py-20 flex items-center flex-col gap-y-10">
+  <div class="w-7xl mx-auto flex justify-around">
+    <FooterBox title="Ubicación">
+      <p class="text-white">Coffe Street 39</p>
+      <p class="text-white">Londres, UK</p>
+    </FooterBox>
+    <FooterBox title="Reservación">
+      <p class="text-white">Tel. 3850-9122</p>
+      <a href="tel:+38509122" class="text-white"> Llamar </a>
+    </FooterBox>
+    <FooterBox title="Horario">
+      <p class="text-white">Lun - Jue: 11:00 - 22:00</p>
+      <p class="text-white">Vie - Sab: 09:00 - 24:00</p>
+      <p class="text-white">Domingo: Cerrado</p>
+    </FooterBox>
+  </div>
+  <p class="text-white text-sm">
+    Todos los derechos reservados. La Cafetería1939. &copy; {
+      new Date().getFullYear()
+    }
+  </p>
+</footer>

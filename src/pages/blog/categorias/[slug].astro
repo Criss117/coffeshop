@@ -1,0 +1,48 @@
+---
+import BaseLayout from "@/layout/BaseLayout.astro";
+import { getCollection } from "astro:content";
+import PostCard from "@/components/ui/PostCard.astro";
+import { getImage } from "astro:assets";
+
+export async function getStaticPaths() {
+  const categories = await getCollection("categories")
+    .then((coll) => coll.flatMap((c) => c.data))
+    .then((categories) => categories.filter((c) => c.slug !== "uncategorized"));
+
+  return categories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+
+const posts = await getCollection("posts")
+  .then((coll) => coll.flatMap((c) => c.data))
+  .then((posts) =>
+    posts.filter((post) =>
+      post.categories.some((c) => c.toString() === category.id)
+    )
+  );
+
+const fullImage = posts[0].featured_images.full;
+
+const optimizedImage = await getImage({
+  src: fullImage.url,
+  width: fullImage.width,
+  height: fullImage.height,
+  format: "avif",
+});
+---
+
+<BaseLayout
+  title={category.name}
+  description={category.name}
+  bgImage={optimizedImage}
+>
+  <section
+    class="space-y-10 mt-5 [&>article]:border-b [&>article]:last-of-type:border-b-0 [&>article]:border-zinc-300"
+  >
+    {posts.map((post) => <PostCard post={post} />)}
+  </section>
+</BaseLayout>

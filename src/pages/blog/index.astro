@@ -1,0 +1,40 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@/layout/BaseLayout.astro";
+import PostCard from "@/components/ui/PostCard.astro";
+import { getImage } from "astro:assets";
+
+const page = await getCollection("blogPage").then((coll) =>
+  coll.flatMap((c) => c.data).at(0)
+);
+const posts = await getCollection("posts").then((coll) =>
+  coll.flatMap((c) => c.data)
+);
+
+if (!page) throw new Error("Page or posts not found");
+
+const fullImage = page.featured_images.full;
+
+const optimizedImage = await getImage({
+  src: fullImage.url,
+  width: fullImage.width,
+  height: fullImage.height,
+  format: "avif",
+});
+---
+
+<BaseLayout
+  title={page.title.rendered}
+  bgImage={optimizedImage}
+  description={page.acf.subtitle}
+>
+  <div
+    class="text-xl space-y-10 mt-10 lg:mt-0"
+    set:html={page.content.rendered}
+  />
+  <section
+    class="space-y-10 mt-5 [&>article]:border-b [&>article]:last-of-type:border-b-0 [&>article]:border-zinc-300"
+  >
+    {posts.map((post) => <PostCard post={post} />)}
+  </section>
+</BaseLayout>

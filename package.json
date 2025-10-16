@@ -9,6 +9,15 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^5.14.1"
+    "@astrojs/node": "^9.4.4",
+    "@tailwindcss/vite": "4.1.13",
+    "astro": "^5.14.1",
+    "leaflet": "1.9.4",
+    "photoswipe": "5.4.4",
+    "sharp": "0.34.4",
+    "tailwindcss": "4.1.13"
+  },
+  "devDependencies": {
+    "@types/leaflet": "1.9.21"
   }
 }

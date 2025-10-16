@@ -1,0 +1,14 @@
+---
+import BaseLayout from "@/layout/BaseLayout.astro";
+import bg404 from "@assets/bg_404.jpg";
+---
+
+<BaseLayout
+  title="La página que buscas no existe"
+  bgImage={bg404.src}
+  description="Página no encontrada"
+>
+  <a href="/" class="text-coffee-600 text-center block text-lg">
+    Volver al inicio
+  </a>
+</BaseLayout>

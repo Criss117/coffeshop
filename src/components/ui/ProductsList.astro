@@ -1,0 +1,69 @@
+---
+import type { Product } from "@/content/products.schema";
+import { Picture } from "astro:assets";
+import { formatCurrency } from "@/utils/format-currency";
+
+interface Props {
+  title: string;
+  products: Product[];
+}
+
+const { title, products } = Astro.props;
+---
+
+<div>
+  <h4 class="text-white font-black text-4xl uppercase text-center my-10">
+    {title}
+  </h4>
+  <ul class="space-y-5" id="products-menu">
+    {
+      products.map((product) => (
+        <li class="flex flex-col md:flex-row lg:justify-between gap-5 w-full md:items-center p-5">
+          <div class="flex-1 flex flex-col md:flex-row gap-5 items-center">
+            <div class="w-full md:w-40 lg:w-56 overflow-hidden">
+              <a
+                href={product.featured_images.full.url}
+                data-pswp-width={product.featured_images.full.width}
+                data-pswp-height={product.featured_images.full.height}
+                target="_blank"
+              >
+                <Picture
+                  src={product.featured_images.medium.url}
+                  width={product.featured_images.medium.width}
+                  height={product.featured_images.medium.height}
+                  alt={product.title.rendered}
+                  formats={["avif", "webp"]}
+                  class="w-full h-64 md:h-40 object-cover border-8 border-white"
+                />
+              </a>
+            </div>
+            <div class="flex-1">
+              <p class="text-white font-bold text-2xl text-center md:text-left">
+                {product.title.rendered}
+              </p>
+              <p class="text-coffee-400 text-lg text-center md:text-left text-balance">
+                {product.acf.description}
+              </p>
+            </div>
+          </div>
+          <p class="text-4xl font-black text-white text-center md:text-left">
+            {formatCurrency(product.acf.price)}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+<script>
+  import PhotoSwipeLightbox from "photoswipe/lightbox";
+
+  document.addEventListener("astro:page-load", () => {
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: "#products-menu",
+      children: "a",
+      pswpModule: () => import("photoswipe"),
+    });
+
+    lightbox.init();
+  });
+</script>

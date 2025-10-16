@@ -1,16 +1,56 @@
 ---
+import "photoswipe/style.css";
 
+import { getImage } from "astro:assets";
+import CategoryIconLabel from "@/components/ui/CategoryIconLabel.astro";
+import BaseLayout from "../layout/BaseLayout.astro";
+import { getCollection } from "astro:content";
+import HomeGallery from "@/components/sections/HomeGallery.astro";
+import ProductsMenu from "@/components/sections/ProductsMenu.astro";
+
+const [{ data }] = await getCollection("aboutPage");
+
+const fullImage = data.featured_images.full;
+const mediumLargeImage = data.featured_images.medium_large;
+
+const optimizedImage = await getImage({
+  src: fullImage.url,
+  width: fullImage.width,
+  height: fullImage.height,
+  format: "avif",
+});
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  bgImage={optimizedImage}
+  description="Disfruta una deliciosa taza de café."
+>
+  <h2
+    class="text-coffee-400 text-center font-black text-lg uppercase after:coffee-icon"
+  >
+    Conoce más <span class="block text-4xl text-coffee-900">sobre nosotros</span
+    >
+  </h2>
+  <p class="text-center text-lg mt-10 text-balance">
+    Desde 1939, nuestra cafetería ha sido un rincón acogedor donde el buen café
+    y la comida hecha con cariño son protagonistas. Aquí no solo vienes a
+    disfrutar de una bebida: vienes a saborear el resultado de décadas de
+    dedicación, recetas caseras y una selección cuidadosa de ingredientes
+    frescos y de calidad.
+  </p>
+  <p class="text-center text-lg mt-10 text-balance">
+    En cada plato y en cada taza encontrarás el equilibrio perfecto entre
+    tradición y sabor. Desde nuestro café artesanal hasta nuestros desayunos,
+    almuerzos y repostería, todo está preparado con productos naturales, sin
+    atajos ni artificios.
+  </p>
+
+  <article class="flex justify-around flex-wrap">
+    <CategoryIconLabel label="Café" icon="icon_coffee.svg" />
+    <CategoryIconLabel label="Postres" icon="icon_dessert.svg" />
+    <CategoryIconLabel label="Té" icon="icon_tea.svg" />
+  </article>
+
+  <HomeGallery slot="after-main-content" />
+  <ProductsMenu slot="after-main-content" />
+</BaseLayout>

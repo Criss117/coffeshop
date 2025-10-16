@@ -1,0 +1,56 @@
+---
+import { Picture } from "astro:assets";
+import { getCollection } from "astro:content";
+
+const [page] = await getCollection("galleryPage").then((coll) =>
+  coll.flatMap((c) => c.data)
+);
+
+if (!page) throw new Error("No galery page found");
+
+const gallery = page.gallery;
+---
+
+<section class="bg-white px-20 pb-40 max-w-7xl mx-auto relative">
+  <h2
+    class="text-coffee-400 text-center font-black text-lg uppercase after:coffee-icon pb-10"
+  >
+    vive la
+    <span class="text-coffee-900 text-4xl block">experiencia</span>
+  </h2>
+  <ul class="grid grid-cols-1 lg:grid-cols-3 gap-5" id="gallery">
+    {
+      gallery.map((image) => (
+        <a
+          href={image.full.url}
+          data-pswp-width={image.full.width}
+          data-pswp-height={image.full.height}
+          target="_blank"
+        >
+          <Picture
+            src={image.large.url}
+            width={image.large.width / 3}
+            height={image.large.height / 3}
+            alt={"Imagen de " + page.title.rendered}
+            formats={["avif", "webp"]}
+            class="object-contain w-full h-full"
+          />
+        </a>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  import PhotoSwipeLightbox from "photoswipe/lightbox";
+
+  document.addEventListener("astro:page-load", () => {
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: "#gallery",
+      children: "a",
+      pswpModule: () => import("photoswipe"),
+    });
+
+    lightbox.init();
+  });
+</script>

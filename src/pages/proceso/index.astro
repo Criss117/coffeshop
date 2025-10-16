@@ -1,0 +1,81 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@/layout/BaseLayout.astro";
+import { Picture, inferRemoteSize } from "astro:assets";
+import { getImage } from "astro:assets";
+const [{ data }] = await getCollection("processPage");
+
+const processesPromise = Array.from({ length: 5 }, async (_, i) => {
+  const process = data.acf["process_" + (i + 1)];
+
+  if (!process) return null;
+
+  const imageSize = await inferRemoteSize(process.image);
+
+  return {
+    title: process.title,
+    description: process.description,
+    imageSrc: process.image,
+    imageSize: imageSize,
+  };
+});
+
+const fullImage = data.featured_images.full;
+const processes = await Promise.all(processesPromise);
+
+const optimizedImage = await getImage({
+  src: fullImage.url,
+  width: fullImage.width,
+  height: fullImage.height,
+  format: "avif",
+});
+---
+
+<BaseLayout
+  title={data.title.rendered}
+  bgImage={optimizedImage}
+  description={data.acf.subtitle}
+>
+  <div
+    class="text-xl space-y-10 mt-10 lg:mt-0"
+    set:html={data.content.rendered}
+  />
+
+  <section class="mt-10 space-y-10">
+    {
+      processes.map((process, index) => {
+        if (!process) return null;
+
+        return (
+          <article class="flex flex-col lg:flex-row lg:items-center gap-10">
+            <header
+              class:list={[
+                "w-full lg:w-1/2",
+                index % 2 === 0 ? "lg:order-1" : "lg:order-2",
+              ]}
+            >
+              <Picture
+                src={process.imageSrc}
+                alt={"Imagen de " + process.title}
+                formats={["avif", "webp"]}
+                width={process.imageSize.width}
+                height={process.imageSize.height}
+              />
+            </header>
+            <div
+              class:list={[
+                "w-full lg:w-1/2",
+                index % 2 === 0 ? "lg:order-2" : "lg:order-1",
+              ]}
+            >
+              <h3 class="text-coffee-900 font-black text-4xl pb-10 uppercase">
+                {process.title}
+              </h3>
+              <p class="text-lg">{process.description}</p>
+            </div>
+          </article>
+        );
+      })
+    }
+  </section>
+</BaseLayout>

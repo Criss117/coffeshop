@@ -1,0 +1,53 @@
+---
+import type { GetImageResult } from "astro";
+import { ClientRouter, fade, slide } from "astro:transitions";
+import Header from "@/components/sections/Header.astro";
+import "../styles/global.css";
+import Footer from "@/components/sections/Footer.astro";
+
+interface Props {
+  title?: string;
+  bgImage: GetImageResult;
+  description: string;
+}
+
+const { title, bgImage, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Café desde 1939: {title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=PT+Sans:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+  <body class="bg-coffee-100">
+    <Header bgImage={bgImage} description={description} />
+    <main
+      class="bg-white p-20 max-w-7xl mx-auto lg:-mt-20 relative"
+      transition:animate={fade({
+        duration: 300,
+      })}
+    >
+      {
+        title && (
+          <h2 class="text-coffee-900 font-black text-4xl text-center pb-10 uppercase after:coffee-icon">
+            {title}
+          </h2>
+        )
+      }
+      <slot />
+    </main>
+
+    <slot name="after-main-content" />
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,46 @@
+---
+import { Picture } from "astro:assets";
+import { formatDate } from "@/utils/format-date";
+import type { Post } from "@/content/posts.schema";
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+
+const mediumLargeImage = post.featured_images.medium_large;
+---
+
+<article class="grid grid-cols-1 lg:grid-cols-3 gap-5 py-10">
+  <div class="col-span-2 space-y-5">
+    <h3 class="text-coffee-900 font-black text-4xl uppercase">
+      <a href={`/blog/${post.slug}`}>{post.title.rendered}</a>
+    </h3>
+
+    <div set:html={post.content.rendered} class="line-clamp-2" />
+    <p>
+      Escrito el: <span class="text-coffee-600">{formatDate(post.date)}</span>
+    </p>
+    <ul class="flex flex-wrap gap-2">
+      {
+        post.category_details.map((category) => (
+          <a
+            href={`/blog/categorias/${category.slug}`}
+            class="inline-block py-1 px-5 bg-coffee-600 text-white text-sm rounded-sm"
+          >
+            {category.name}
+          </a>
+        ))
+      }
+    </ul>
+  </div>
+  <Picture
+    src={mediumLargeImage.url}
+    width={mediumLargeImage.width}
+    height={mediumLargeImage.height}
+    alt={"Imagen de " + post.title.rendered}
+    formats={["avif", "webp"]}
+    class="w-full lg:w-79 h-64 object-cover rounded-2xl"
+  />
+</article>
